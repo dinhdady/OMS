@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: oms
+  datasource:
+    url: jdbc:mysql://localhost:3306/management_system?allowZeroDateTime=true&zeroDateTimeBehavior=convertToNull&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456789
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+        physical_naming_strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
+        implicit_naming_strategy: org.hibernate.boot.model.naming.ImplicitNamingStrategyJpaCompliantImpl
+
+server:
+  port: 8080
+
+app:
+  jwt:
+    secret: sdasd89sad7as98-sd0adasdkas
+    expiration: 86400000
+    refresh-expiration: 604800000

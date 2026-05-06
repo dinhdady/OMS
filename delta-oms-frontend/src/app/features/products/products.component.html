@@ -1,0 +1,128 @@
+<section class="admin-page">
+  <div class="admin-page__hero">
+    <div>
+      <p class="admin-page__eyebrow">Products</p>
+      <h1 class="admin-page__title">Product Catalog</h1>
+      <div class="admin-page__subtitle">Control pricing, SKU references, and stock visibility from one clean workspace.</div>
+    </div>
+    <div class="admin-page__actions">
+      <button pButton type="button" icon="pi pi-plus" label="Add Product" class="admin-button-primary" (click)="openCreateDialog()"></button>
+    </div>
+  </div>
+
+  <div class="surface-panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Product Catalog</h2>
+        <p class="panel-subtitle">Search products and monitor stock signals.</p>
+      </div>
+      <div class="panel-toolbar">
+        <span class="p-input-icon-left admin-search-inline">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            type="text"
+            class="w-full"
+            placeholder="Search products"
+            (input)="productTable.filterGlobal($any($event.target).value, 'contains')"
+          />
+        </span>
+      </div>
+    </div>
+
+    <p-table
+      #productTable
+      [value]="products"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [globalFilterFields]="['name', 'sku', 'description']"
+      responsiveLayout="scroll"
+      styleClass="p-datatable-sm admin-table-surface"
+    >
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
+      <th pSortableColumn="sku">SKU <p-sortIcon field="sku"></p-sortIcon></th>
+      <th pSortableColumn="price">Price <p-sortIcon field="price"></p-sortIcon></th>
+      <th pSortableColumn="stock">Stock <p-sortIcon field="stock"></p-sortIcon></th>
+      <th>Category</th>
+      <th class="text-right">Actions</th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-product>
+    <tr>
+      <td>
+        <div class="font-semibold">{{ product.name }}</div>
+        <small class="text-color-secondary">{{ product.description || '-' }}</small>
+      </td>
+      <td>{{ product.sku || '-' }}</td>
+      <td>{{ product.price | currency:'USD':'symbol':'1.2-2' }}</td>
+      <td>
+        <span class="stock-pill" [class.low]="product.stock <= 10">{{ product.stock | number }}</span>
+      </td>
+      <td>{{ product.category || '-' }}</td>
+      <td class="text-right">
+        <div class="flex justify-content-end gap-2">
+          <button pButton type="button" icon="pi pi-pencil" class="p-button-text" pTooltip="Edit" (click)="openEditDialog(product)"></button>
+          <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Delete" (click)="confirmDelete(product)"></button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="6" class="text-center p-4">No products found.</td>
+    </tr>
+  </ng-template>
+    </p-table>
+  </div>
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '680px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  [header]="selectedProduct ? 'Edit Product' : 'Add Product'"
+>
+  <form [formGroup]="productForm" class="grid formgrid p-fluid">
+    <div class="field col-12 md:col-8">
+      <label for="productName">Name</label>
+      <input id="productName" pInputText formControlName="name" />
+      <small *ngIf="fieldInvalid('name')" class="p-error">Name is required.</small>
+    </div>
+
+    <div class="field col-12 md:col-4">
+      <label for="sku">SKU</label>
+      <input id="sku" pInputText formControlName="sku" />
+    </div>
+
+    <div class="field col-12">
+      <label for="description">Description</label>
+      <input id="description" pInputText formControlName="description" />
+    </div>
+
+    <div class="field col-12 md:col-6">
+      <label for="price">Price</label>
+      <p-inputNumber inputId="price" formControlName="price" mode="currency" currency="USD" locale="en-US" [min]="0"></p-inputNumber>
+      <small *ngIf="fieldInvalid('price')" class="p-error">Price must be zero or greater.</small>
+    </div>
+
+    <div class="field col-12 md:col-6">
+      <label for="stock">Stock</label>
+      <p-inputNumber inputId="stock" formControlName="stock" [min]="0" [showButtons]="true"></p-inputNumber>
+      <small *ngIf="fieldInvalid('stock')" class="p-error">Stock must be zero or greater.</small>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text" (click)="dialogVisible = false"></button>
+    <button pButton type="button" label="Save" icon="pi pi-check" [loading]="saving" (click)="saveProduct()"></button>
+  </ng-template>
+</p-dialog>
+</section>

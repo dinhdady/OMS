@@ -1,0 +1,19 @@
+.reports-empty {
+  align-items: center;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  justify-content: center;
+  min-height: 320px;
+  text-align: center;
+}
+
+.reports-empty h2 {
+  color: #0f172a;
+  margin: 0;
+}
+
+.reports-empty p {
+  margin: 0;
+}

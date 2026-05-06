@@ -1,0 +1,175 @@
+<section class="admin-page">
+  <div class="admin-page__hero">
+    <div>
+      <p class="admin-page__eyebrow">Overview</p>
+      <h1 class="admin-page__title">Operations Dashboard</h1>
+      <p class="admin-page__subtitle">A clean command center for orders, fulfillment, customers, and revenue signals.</p>
+    </div>
+
+    <div class="admin-page__actions">
+      <button type="button" class="button button--ghost" (click)="loadOrders()">Refresh Orders</button>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <article class="stat-card stat-card--orders">
+      <div class="stat-card__label">Total Orders</div>
+      <div class="stat-card__value">{{ stats.totalOrders }}</div>
+      <div class="stat-card__meta">All tracked operational orders</div>
+    </article>
+
+    <article class="stat-card stat-card--revenue">
+      <div class="stat-card__label">Revenue</div>
+      <div class="stat-card__value">{{ stats.totalRevenue | currency:'USD':'symbol':'1.0-0' }}</div>
+      <div class="stat-card__meta">Delivered order total value</div>
+    </article>
+
+    <article class="stat-card stat-card--customers">
+      <div class="stat-card__label">Customers</div>
+      <div class="stat-card__value">{{ stats.totalCustomers }}</div>
+      <div class="stat-card__meta">Active customer records</div>
+    </article>
+
+    <article class="stat-card stat-card--completed">
+      <div class="stat-card__label">Completed</div>
+      <div class="stat-card__value">{{ stats.completedOrders }}</div>
+      <div class="stat-card__meta">Orders fully delivered</div>
+    </article>
+  </div>
+
+  <div class="dashboard-grid">
+    <section class="surface-panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Latest Orders</h2>
+          <p class="panel-subtitle">Live order feed from Spring Boot API.</p>
+        </div>
+
+        <div class="panel-toolbar">
+          <input
+            [(ngModel)]="searchKeyword"
+            (keyup.enter)="onSearch()"
+            type="text"
+            class="admin-input"
+            placeholder="Search order code or customer"
+          />
+          <button type="button" class="button button--primary" (click)="onSearch()">Search</button>
+        </div>
+      </div>
+
+      <div *ngIf="orderError" class="feedback-banner feedback-banner--error">
+        {{ orderError }}
+      </div>
+
+      <div class="table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Mã đơn</th>
+              <th>Khách hàng</th>
+              <th>Tổng tiền</th>
+              <th>Trạng thái</th>
+              <th>Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="orderLoading">
+              <td colspan="5" class="table-empty">Loading orders...</td>
+            </tr>
+
+            <tr *ngIf="!orderLoading && orders.length === 0">
+              <td colspan="5" class="table-empty">No orders available for the selected filter.</td>
+            </tr>
+
+            <tr *ngFor="let order of orders; trackBy: trackByOrderId">
+              <td>
+                <div class="cell-title">{{ order.orderCode }}</div>
+                <div class="cell-subtitle">{{ order.createdAt | date:'dd/MM/yyyy, HH:mm' }}</div>
+              </td>
+              <td>
+                <div class="cell-title">{{ order.customerName }}</div>
+                <div class="cell-subtitle">{{ order.customerEmail || 'No email available' }}</div>
+              </td>
+              <td>
+                <div class="cell-title">{{ order.totalAmount | currency:'USD':'symbol':'1.0-0' }}</div>
+                <div class="cell-subtitle">Items: {{ order.itemCount || 0 }}</div>
+              </td>
+              <td>
+                <span class="status-badge" [ngClass]="getStatusClasses(order.status)">
+                  {{ formatStatus(order.status) }}
+                </span>
+              </td>
+              <td>
+                <div class="table-actions">
+                  <button type="button" class="button button--ghost button--sm">View</button>
+                  <button type="button" class="button button--primary button--sm">Edit</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel-foot">
+        <span>Page {{ orderParams.page + 1 }} · Showing up to {{ orderParams.size }} orders</span>
+        <div class="panel-foot__actions">
+          <button type="button" class="button button--ghost button--sm" [disabled]="orderParams.page === 0 || orderLoading" (click)="goToPreviousPage()">Previous</button>
+          <button type="button" class="button button--ghost button--sm" [disabled]="orders.length < orderParams.size || orderLoading" (click)="goToNextPage()">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="dashboard-side">
+      <section class="surface-panel">
+        <div class="panel-head panel-head--compact">
+          <div>
+            <h2 class="panel-title">Quick Snapshot</h2>
+            <p class="panel-subtitle">A fast read on the current operation.</p>
+          </div>
+        </div>
+
+        <div class="snapshot-stack">
+          <div class="snapshot-item">
+            <div class="snapshot-item__label">Delivery completion</div>
+            <div class="snapshot-item__value">{{ stats.totalOrders ? ((stats.completedOrders / stats.totalOrders) * 100) : 0 | number:'1.0-0' }}%</div>
+          </div>
+          <div class="progress-bar">
+            <span [style.width.%]="stats.totalOrders ? (stats.completedOrders / stats.totalOrders) * 100 : 0"></span>
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-item__label">Average revenue / order</div>
+            <div class="snapshot-item__value">{{ stats.totalOrders ? (stats.totalRevenue / stats.totalOrders) : 0 | currency:'USD':'symbol':'1.0-0' }}</div>
+          </div>
+          <div class="snapshot-item">
+            <div class="snapshot-item__label">Catalog size</div>
+            <div class="snapshot-item__value">{{ stats.totalProducts }} products</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="surface-panel surface-panel--dark">
+        <div class="panel-head panel-head--compact">
+          <div>
+            <h2 class="panel-title">Workflow Focus</h2>
+            <p class="panel-subtitle">Recommended admin actions for today.</p>
+          </div>
+        </div>
+
+        <div class="workflow-list">
+          <div class="workflow-item">
+            <div class="workflow-item__step">01</div>
+            <div class="workflow-item__copy">Review pending orders and confirm any missing customer details.</div>
+          </div>
+          <div class="workflow-item">
+            <div class="workflow-item__step">02</div>
+            <div class="workflow-item__copy">Follow shipment progress and resolve delivery exceptions early.</div>
+          </div>
+          <div class="workflow-item">
+            <div class="workflow-item__step">03</div>
+            <div class="workflow-item__copy">Monitor payment completion against delivered orders.</div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</section>

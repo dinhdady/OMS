@@ -1,0 +1,132 @@
+<section class="admin-page">
+  <div class="admin-page__hero">
+    <div>
+      <p class="admin-page__eyebrow">Customers</p>
+      <h1 class="admin-page__title">Customer Directory</h1>
+      <div class="admin-page__subtitle">Maintain contact profiles, addresses, and partner-facing information.</div>
+    </div>
+    <div class="admin-page__actions">
+      <button pButton type="button" icon="pi pi-plus" label="Add Customer" class="admin-button-primary" (click)="openCreateDialog()"></button>
+    </div>
+  </div>
+
+  <div class="surface-panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Customer Directory</h2>
+        <p class="panel-subtitle">Search and maintain all managed customer records.</p>
+      </div>
+      <div class="panel-toolbar">
+        <span class="p-input-icon-left admin-search-inline">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            type="text"
+            class="w-full"
+            placeholder="Search customers"
+            (input)="customerTable.filterGlobal($any($event.target).value, 'contains')"
+          />
+        </span>
+      </div>
+    </div>
+
+    <p-table
+      #customerTable
+      [value]="customers"
+      [loading]="loading"
+      [paginator]="true"
+      [rows]="10"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      [globalFilterFields]="['firstName', 'lastName', 'email', 'phone', 'address']"
+      responsiveLayout="scroll"
+      styleClass="p-datatable-sm admin-table-surface"
+    >
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th pSortableColumn="firstName">Name <p-sortIcon field="firstName"></p-sortIcon></th>
+      <th pSortableColumn="email">Email <p-sortIcon field="email"></p-sortIcon></th>
+      <th pSortableColumn="phone">Phone <p-sortIcon field="phone"></p-sortIcon></th>
+      <th>Address</th>
+      <th class="text-right">Actions</th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-customer>
+    <tr>
+      <td>{{ fullName(customer) }}</td>
+      <td>{{ customer.email }}</td>
+      <td>{{ customer.phone }}</td>
+      <td>{{ customer.address || '-' }}</td>
+      <td class="text-right">
+        <div class="flex justify-content-end gap-2">
+          <button pButton type="button" icon="pi pi-pencil" class="p-button-text" pTooltip="Edit" (click)="openEditDialog(customer)"></button>
+          <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Delete" (click)="confirmDelete(customer)"></button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="5" class="text-center p-4">No customers found.</td>
+    </tr>
+  </ng-template>
+    </p-table>
+  </div>
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '720px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  [header]="selectedCustomer ? 'Edit Customer' : 'Add Customer'"
+>
+  <form [formGroup]="customerForm" class="grid formgrid p-fluid">
+    <div class="field col-12 md:col-6">
+      <label for="firstName">First Name</label>
+      <input id="firstName" pInputText formControlName="firstName" />
+      <small *ngIf="fieldInvalid('firstName')" class="p-error">First name is required.</small>
+    </div>
+
+    <div class="field col-12 md:col-6">
+      <label for="lastName">Last Name</label>
+      <input id="lastName" pInputText formControlName="lastName" />
+      <small *ngIf="fieldInvalid('lastName')" class="p-error">Last name is required.</small>
+    </div>
+
+    <div class="field col-12 md:col-6">
+      <label for="email">Email</label>
+      <input id="email" pInputText formControlName="email" />
+      <small *ngIf="fieldInvalid('email')" class="p-error">Enter a valid email address.</small>
+    </div>
+
+    <div class="field col-12 md:col-6">
+      <label for="phone">Phone</label>
+      <input id="phone" pInputText formControlName="phone" />
+      <small *ngIf="fieldInvalid('phone')" class="p-error">Phone is required.</small>
+    </div>
+
+    <div class="field col-12">
+      <label for="address">Address</label>
+      <input id="address" pInputText formControlName="address" />
+    </div>
+
+    <div class="field col-12 md:col-6">
+      <label for="city">City</label>
+      <input id="city" pInputText formControlName="city" />
+    </div>
+
+    <div class="field col-12 md:col-6">
+      <label for="country">Country</label>
+      <input id="country" pInputText formControlName="country" />
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text" (click)="dialogVisible = false"></button>
+    <button pButton type="button" label="Save" icon="pi pi-check" [loading]="saving" (click)="saveCustomer()"></button>
+  </ng-template>
+</p-dialog>
+</section>

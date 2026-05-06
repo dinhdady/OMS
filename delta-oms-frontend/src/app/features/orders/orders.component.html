@@ -1,0 +1,202 @@
+<section class="admin-page">
+  <div class="admin-page__hero">
+    <div>
+      <p class="admin-page__eyebrow">Orders</p>
+      <h1 class="admin-page__title">Order Management</h1>
+      <div class="admin-page__subtitle">Track lifecycle, customer activity, payment state, and fulfillment progress.</div>
+    </div>
+    <div class="admin-page__actions">
+      <button pButton type="button" icon="pi pi-plus" label="Create Order" class="admin-button-primary" (click)="openCreateDialog()"></button>
+    </div>
+  </div>
+
+  <div class="surface-panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">Order List</h2>
+        <p class="panel-subtitle">Operational order queue with quick actions.</p>
+      </div>
+      <div class="panel-toolbar">
+        <span class="p-input-icon-left admin-search-inline">
+          <i class="pi pi-search"></i>
+          <input
+            pInputText
+            type="text"
+            class="w-full"
+            placeholder="Search order or customer"
+            [(ngModel)]="keyword"
+            (keyup.enter)="currentPage = 0; loadOrders()"
+          />
+        </span>
+      </div>
+    </div>
+
+    <p-table
+      [value]="orders"
+      [loading]="loading"
+      [lazy]="true"
+      [paginator]="true"
+      [rows]="currentRows"
+      [totalRecords]="totalRecords"
+      [rowsPerPageOptions]="[10, 25, 50]"
+      (onLazyLoad)="loadOrders($event)"
+      responsiveLayout="scroll"
+      styleClass="p-datatable-sm admin-table-surface"
+    >
+
+  <ng-template pTemplate="header">
+    <tr>
+      <th pSortableColumn="orderCode">Order ID <p-sortIcon field="orderCode"></p-sortIcon></th>
+      <th pSortableColumn="customerName">Customer Name <p-sortIcon field="customerName"></p-sortIcon></th>
+      <th pSortableColumn="totalAmount">Total Amount <p-sortIcon field="totalAmount"></p-sortIcon></th>
+      <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
+      <th pSortableColumn="createdAt">Created Date <p-sortIcon field="createdAt"></p-sortIcon></th>
+      <th class="text-right">Actions</th>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="body" let-order>
+    <tr>
+      <td class="font-semibold">{{ order.orderCode || order.id }}</td>
+      <td>
+        <div>{{ order.customerName }}</div>
+        <small class="text-color-secondary">{{ order.customerEmail || '-' }}</small>
+      </td>
+      <td>{{ order.totalAmount | currency:'USD':'symbol':'1.2-2' }}</td>
+      <td>
+        <p-tag [value]="order.statusDisplay || order.status" [severity]="statusSeverity(order.status)"></p-tag>
+      </td>
+      <td>{{ order.createdAt | date:'medium' }}</td>
+      <td class="text-right">
+        <div class="flex justify-content-end gap-2">
+          <button pButton type="button" icon="pi pi-eye" class="p-button-text" pTooltip="View" (click)="viewOrder(order)"></button>
+          <button pButton type="button" icon="pi pi-pencil" class="p-button-text" pTooltip="Edit Status" (click)="openStatusDialog(order)"></button>
+          <button pButton type="button" icon="pi pi-trash" class="p-button-text p-button-danger" pTooltip="Cancel" (click)="confirmCancel(order)"></button>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+
+  <ng-template pTemplate="emptymessage">
+    <tr>
+      <td colspan="6" class="text-center p-4">No orders found.</td>
+    </tr>
+  </ng-template>
+    </p-table>
+  </div>
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [style]="{ width: '920px', maxWidth: '96vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  header="Create Order"
+>
+  <form [formGroup]="orderForm" class="grid formgrid p-fluid">
+    <div class="field col-12 md:col-6">
+      <label for="customerId">Customer</label>
+      <p-dropdown
+        inputId="customerId"
+        formControlName="customerId"
+        [options]="customerOptions"
+        placeholder="Select customer"
+        [filter]="true"
+        appendTo="body"
+      ></p-dropdown>
+    </div>
+
+    <div class="field col-12">
+      <label for="note">Note</label>
+      <textarea id="note" pInputTextarea rows="2" formControlName="note"></textarea>
+    </div>
+
+    <div class="col-12">
+      <div class="flex align-items-center justify-content-between mb-3">
+        <h3 class="section-title">Products</h3>
+        <button pButton type="button" icon="pi pi-plus" label="Add Row" class="p-button-outlined" (click)="addItemRow()"></button>
+      </div>
+
+      <div formArrayName="items" class="order-items">
+        <div
+          *ngFor="let row of itemRows.controls; let i = index"
+          [formGroupName]="i"
+          class="grid formgrid align-items-end item-row"
+        >
+          <div class="field col-12 md:col-6">
+            <label [for]="'variant-' + i">Product</label>
+            <p-dropdown
+              [inputId]="'variant-' + i"
+              formControlName="productVariantId"
+              [options]="variantOptions"
+              placeholder="Select product"
+              [filter]="true"
+              appendTo="body"
+              (onChange)="onVariantChange(i)"
+            ></p-dropdown>
+          </div>
+
+          <div class="field col-6 md:col-2">
+            <label [for]="'quantity-' + i">Quantity</label>
+            <p-inputNumber [inputId]="'quantity-' + i" formControlName="quantity" [min]="1" [showButtons]="true"></p-inputNumber>
+          </div>
+
+          <div class="field col-6 md:col-3">
+            <label [for]="'price-' + i">Price</label>
+            <p-inputNumber [inputId]="'price-' + i" formControlName="price" mode="currency" currency="USD" locale="en-US"></p-inputNumber>
+          </div>
+
+          <div class="field col-12 md:col-1 text-right">
+            <button
+              pButton
+              type="button"
+              icon="pi pi-trash"
+              class="p-button-text p-button-danger"
+              pTooltip="Remove row"
+              [disabled]="itemRows.length === 1"
+              (click)="removeItemRow(i)"
+            ></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text" (click)="dialogVisible = false"></button>
+    <button pButton type="button" label="Submit" icon="pi pi-check" [loading]="saving" (click)="saveOrder()"></button>
+  </ng-template>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="viewDialogVisible"
+  [modal]="true"
+  [style]="{ width: '760px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  [header]="selectedOrder?.orderCode || 'Order Detail'"
+>
+  <pre class="detail-json">{{ selectedOrderDetail | json }}</pre>
+</p-dialog>
+</section>
+
+<p-dialog
+  [(visible)]="statusDialogVisible"
+  [modal]="true"
+  [style]="{ width: '420px', maxWidth: '95vw' }"
+  [draggable]="false"
+  [resizable]="false"
+  header="Edit Order Status"
+>
+  <form [formGroup]="statusForm" class="p-fluid">
+    <div class="field">
+      <label for="status">Status</label>
+      <p-dropdown inputId="status" formControlName="status" [options]="statusOptions" appendTo="body"></p-dropdown>
+    </div>
+  </form>
+
+  <ng-template pTemplate="footer">
+    <button pButton type="button" label="Cancel" class="p-button-text" (click)="statusDialogVisible = false"></button>
+    <button pButton type="button" label="Save" icon="pi pi-check" [loading]="saving" (click)="updateStatus()"></button>
+  </ng-template>
+</p-dialog>

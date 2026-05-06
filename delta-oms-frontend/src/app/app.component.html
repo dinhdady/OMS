@@ -1,0 +1,124 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+
+<ng-container *ngIf="isLoginPage$ | async; else appShell">
+  <router-outlet></router-outlet>
+</ng-container>
+
+<ng-template #appShell>
+  <div class="admin-shell" [class.sidebar-open]="sidebarOpen" [class.sidebar-collapsed]="sidebarCollapsed">
+    <div class="admin-overlay" (click)="sidebarOpen = false"></div>
+
+    <aside class="admin-sidebar">
+      <div class="admin-brand">
+        <div class="admin-brand__mark">D</div>
+        <div class="admin-brand__copy">
+          <div class="admin-brand__eyebrow">Delta OMS</div>
+          <div class="admin-brand__title">Operations Hub</div>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <a
+          *ngFor="let item of navItems"
+          class="admin-nav__link"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          (click)="sidebarOpen = false"
+        >
+          <span class="admin-nav__icon" [ngSwitch]="item.route">
+            <svg *ngSwitchCase="'/dashboard'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <svg *ngSwitchCase="'/orders'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+              <path d="M3 6h18"></path>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <svg *ngSwitchCase="'/customers'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+            <svg *ngSwitchCase="'/products'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m7.5 4.27 9 5.15"></path>
+              <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+              <path d="m3.3 7 8.7 5 8.7-5"></path>
+              <path d="M12 22V12"></path>
+            </svg>
+            <svg *ngSwitchCase="'/reports'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3v18h18"></path>
+              <path d="M18 17V9"></path>
+              <path d="M13 17V5"></path>
+              <path d="M8 17v-3"></path>
+            </svg>
+          </span>
+          <span class="admin-nav__label">{{ item.label }}</span>
+        </a>
+      </nav>
+
+      <div class="admin-sidebar__footer">
+        <div class="admin-user-card">
+          <div class="admin-user-card__avatar">AD</div>
+          <div class="admin-user-card__copy">
+            <div class="admin-user-card__name">Admin User</div>
+            <div class="admin-user-card__role">Administrator</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="admin-main">
+      <header class="admin-topbar">
+        <div class="admin-topbar__left">
+          <button type="button" class="icon-button mobile-only" (click)="sidebarOpen = !sidebarOpen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 12h16"></path>
+              <path d="M4 6h16"></path>
+              <path d="M4 18h16"></path>
+            </svg>
+          </button>
+          <button type="button" class="icon-button desktop-only" (click)="sidebarCollapsed = !sidebarCollapsed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path *ngIf="!sidebarCollapsed" d="M15 6 9 12l6 6"></path>
+              <path *ngIf="sidebarCollapsed" d="m9 6 6 6-6 6"></path>
+            </svg>
+          </button>
+
+          <div class="admin-title-block">
+            <div class="admin-title-block__eyebrow">Management workspace</div>
+            <div class="admin-title-block__title">Delta OMS Admin Console</div>
+          </div>
+        </div>
+
+        <div class="admin-topbar__right">
+          <label class="admin-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <input type="text" placeholder="Search orders, customers, products..." />
+          </label>
+
+          <button type="button" class="icon-button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"></path>
+              <path d="M10 21a2 2 0 0 0 4 0"></path>
+            </svg>
+            <span class="icon-button__dot"></span>
+          </button>
+
+          <button pButton type="button" label="Logout" class="p-button-outlined admin-logout" (click)="logout()"></button>
+        </div>
+      </header>
+
+      <main class="admin-content">
+        <router-outlet></router-outlet>
+      </main>
+    </div>
+  </div>
+</ng-template>
